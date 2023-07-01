@@ -23,7 +23,7 @@ import { useUserStore } from '@/store/user';
 import { useQuery } from '@tanstack/react-query';
 import Avatar from '@/components/Avatar';
 import { AddIcon, DeleteIcon, QuestionOutlineIcon } from '@chakra-ui/icons';
-import { putModelById } from '@/api/model';
+import { putAppById } from '@/api/app';
 import { useToast } from '@/hooks/useToast';
 import { useLoading } from '@/hooks/useLoading';
 import { useForm } from 'react-hook-form';
@@ -34,15 +34,15 @@ const Kb = ({ modelId }: { modelId: string }) => {
   const theme = useTheme();
   const router = useRouter();
   const { toast } = useToast();
-  const { modelDetail, loadKbList, loadModelDetail } = useUserStore();
+  const { appDetail, loadKbList, loadAppDetail } = useUserStore();
   const { Loading, setIsLoading } = useLoading();
   const [selectedIdList, setSelectedIdList] = useState<string[]>([]);
   const [refresh, setRefresh] = useState(false);
   const { register, reset, getValues, setValue } = useForm({
     defaultValues: {
-      searchSimilarity: modelDetail.chat.searchSimilarity,
-      searchLimit: modelDetail.chat.searchLimit,
-      searchEmptyText: modelDetail.chat.searchEmptyText
+      searchSimilarity: appDetail.chat.searchSimilarity,
+      searchLimit: appDetail.chat.searchLimit,
+      searchEmptyText: appDetail.chat.searchEmptyText
     }
   });
 
@@ -68,13 +68,13 @@ const Kb = ({ modelId }: { modelId: string }) => {
     ) => {
       setIsLoading(true);
       try {
-        await putModelById(modelId, {
+        await putAppById(modelId, {
           chat: {
-            ...modelDetail.chat,
+            ...appDetail.chat,
             ...data
           }
         });
-        loadModelDetail(modelId, true);
+        loadAppDetail(modelId, true);
       } catch (err: any) {
         toast({
           title: err?.message || '更新失败',
@@ -83,7 +83,7 @@ const Kb = ({ modelId }: { modelId: string }) => {
       }
       setIsLoading(false);
     },
-    [setIsLoading, modelId, modelDetail.chat, loadModelDetail, toast]
+    [setIsLoading, modelId, appDetail.chat, loadAppDetail, toast]
   );
 
   // init kb select list
@@ -91,10 +91,10 @@ const Kb = ({ modelId }: { modelId: string }) => {
 
   return (
     <Box position={'relative'} px={5} minH={'50vh'}>
-      <Box fontWeight={'bold'}>关联的知识库({modelDetail.chat?.relatedKbs.length})</Box>
+      <Box fontWeight={'bold'}>关联的知识库({appDetail.chat?.relatedKbs.length})</Box>
       {(() => {
         const kbs =
-          modelDetail.chat?.relatedKbs
+          appDetail.chat?.relatedKbs
             ?.map((id) => kbList.find((kb) => kb._id === id))
             .filter((item) => item) || [];
         return (
@@ -120,9 +120,9 @@ const Kb = ({ modelId }: { modelId: string }) => {
               }}
               onClick={() => {
                 reset({
-                  searchSimilarity: modelDetail.chat.searchSimilarity,
-                  searchLimit: modelDetail.chat.searchLimit,
-                  searchEmptyText: modelDetail.chat.searchEmptyText
+                  searchSimilarity: appDetail.chat.searchSimilarity,
+                  searchLimit: appDetail.chat.searchLimit,
+                  searchEmptyText: appDetail.chat.searchEmptyText
                 });
                 onOpenEditParams();
               }}
@@ -139,9 +139,9 @@ const Kb = ({ modelId }: { modelId: string }) => {
                 调整搜索参数
               </Flex>
               <Flex mt={3} h={'30px'} color={'myGray.600'} fontSize={'sm'}>
-                相似度: {modelDetail.chat.searchSimilarity}, 单次搜索数量:{' '}
-                {modelDetail.chat.searchLimit}, 空搜索时拒绝回复:{' '}
-                {modelDetail.chat.searchEmptyText !== '' ? 'true' : 'false'}
+                相似度: {appDetail.chat.searchSimilarity}, 单次搜索数量:{' '}
+                {appDetail.chat.searchLimit}, 空搜索时拒绝回复:{' '}
+                {appDetail.chat.searchEmptyText !== '' ? 'true' : 'false'}
               </Flex>
             </Card>
             <Card
@@ -156,7 +156,7 @@ const Kb = ({ modelId }: { modelId: string }) => {
               }}
               onClick={() => {
                 setSelectedIdList(
-                  modelDetail.chat?.relatedKbs ? [...modelDetail.chat?.relatedKbs] : []
+                  appDetail.chat?.relatedKbs ? [...appDetail.chat?.relatedKbs] : []
                 );
                 onOpenKbSelect();
               }}
@@ -219,8 +219,8 @@ const Kb = ({ modelId }: { modelId: string }) => {
                       size={'sm'}
                       _hover={{ color: 'red.600' }}
                       onClick={() => {
-                        const ids = modelDetail.chat?.relatedKbs
-                          ? [...modelDetail.chat.relatedKbs]
+                        const ids = appDetail.chat?.relatedKbs
+                          ? [...appDetail.chat.relatedKbs]
                           : [];
                         const i = ids.findIndex((id) => id === item._id);
                         ids.splice(i, 1);
@@ -262,7 +262,7 @@ const Kb = ({ modelId }: { modelId: string }) => {
                 boxShadow={'sm'}
                 h={'80px'}
                 cursor={'pointer'}
-                order={modelDetail.chat?.relatedKbs?.includes(item._id) ? 0 : 1}
+                order={appDetail.chat?.relatedKbs?.includes(item._id) ? 0 : 1}
                 _hover={{
                   boxShadow: 'md'
                 }}
@@ -328,8 +328,8 @@ const Kb = ({ modelId }: { modelId: string }) => {
                 min={0}
                 max={1}
                 step={0.01}
-                activeVal={getValues('searchSimilarity')}
-                setVal={(val) => {
+                value={getValues('searchSimilarity')}
+                onChange={(val) => {
                   setValue('searchSimilarity', val);
                   setRefresh(!refresh);
                 }}
@@ -345,8 +345,8 @@ const Kb = ({ modelId }: { modelId: string }) => {
                   ]}
                   min={1}
                   max={20}
-                  activeVal={getValues('searchLimit')}
-                  setVal={(val) => {
+                  value={getValues('searchLimit')}
+                  onChange={(val) => {
                     setValue('searchLimit', val);
                     setRefresh(!refresh);
                   }}
