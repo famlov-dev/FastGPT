@@ -7,9 +7,9 @@ import { authApp } from '@/service/utils/auth';
 /* 获取我的模型 */
 export default async function handler(req: NextApiRequest, res: NextApiResponse<any>) {
   try {
-    const { modelId } = req.query as { modelId: string };
+    const { appId } = req.query as { appId: string };
 
-    if (!modelId) {
+    if (!appId) {
       throw new Error('参数错误');
     }
 
@@ -19,7 +19,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
     await connectToDatabase();
 
     const { app } = await authApp({
-      appId: modelId,
+      appId,
       userId,
       authOwner: false
     });
