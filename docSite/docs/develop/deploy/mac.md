@@ -1,4 +1,4 @@
-## Mac 上部署可能遇到的问题
+# Mac 上部署可能遇到的问题(旧版)
 
 ### 前置条件
 
@@ -46,7 +46,7 @@ aliSignName=xxx
 aliTemplateCode=SMS_xxx
 # token
 TOKEN_KEY=sswada
-# 使用 oneapi 
+# 使用 oneapi
 ONEAPI_URL=[https://api.xyz.com/v1](https://xxxxx.cloud.sealos.io/v1)
 ONEAPI_KEY=sk-xxxxxx
 # openai

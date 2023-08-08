@@ -36,18 +36,10 @@ http {
     open_file_cache_errors off;
 
     server {
-        listen 443 ssl;
-        server_name your_host;
-        ssl_certificate /ssl/your_host.pem;
-        ssl_certificate_key /ssl/your_host.key;
-        ssl_session_timeout 5m;
+        listen 3999;
+        server_name 你的 ip 地址;
 
         location ~ /openai/(.*) {
-            # auth check
-            if ($auth != "xxxxxx") {
-                return 403;
-            }
-
             proxy_pass https://api.openai.com/$1$is_args$args;
             proxy_set_header Host api.openai.com;
             proxy_set_header X-Real-IP $remote_addr;
@@ -63,11 +55,6 @@ http {
             proxy_buffers 4 256k;
             proxy_busy_buffers_size 256k;
         }
-    }
-    server {
-        listen 80;
-        server_name ai.fastgpt.run;
-        rewrite ^(.*) https://$server_name$1 permanent;
     }
 }
 ```
