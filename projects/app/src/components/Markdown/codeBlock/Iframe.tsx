@@ -1,16 +1,19 @@
-import React, { useEffect, useRef, useCallback, useState } from 'react';
+import React from 'react';
 import { Box } from '@chakra-ui/react';
-import MyIcon from '@fastgpt/web/components/common/Icon';
+import { useMarkdownWidth } from '../hooks';
 
-const MermaidBlock = ({ code }: { code: string }) => {
+const IframeBlock = ({ code }: { code: string }) => {
+  const { width, Ref } = useMarkdownWidth();
   return (
-    <Box w={'100%'}>
+    <Box w={width} ref={Ref}>
       <iframe
         src={code}
+        sandbox="allow-scripts allow-forms allow-popups allow-downloads allow-presentation allow-storage-access-by-user-activation"
+        referrerPolicy="no-referrer"
         style={{
           width: '100%',
           height: '100%',
-          minHeight: '40vh',
+          minHeight: '70vh',
           border: 'none'
         }}
       />
@@ -18,4 +21,4 @@ const MermaidBlock = ({ code }: { code: string }) => {
   );
 };
 
-export default MermaidBlock;
+export default IframeBlock;
