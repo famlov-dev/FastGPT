@@ -1,13 +1,13 @@
 import { Jieba } from '@node-rs/jieba';
-import fs from 'fs';
-import path from 'path';
 
-// 使用 require.resolve 获取包的路径，然后拼接字典文件路径
-const jiebaPath = path.dirname(require.resolve('@node-rs/jieba/package.json'));
-const dictPath = path.join(jiebaPath, 'dict.txt');
+let jieba: Jieba | undefined;
 
-// 使用正确的文件路径加载字典
-const jieba = Jieba.withDict(fs.readFileSync(dictPath));
+(async () => {
+  const dictData = await import('./dict.json');
+  // @ts-ignore
+  const dictBuffer = Buffer.from(dictData.dict?.replace(/\\n/g, '\n'), 'utf-8');
+  jieba = Jieba.withDict(dictBuffer);
+})();
 
 const stopWords = new Set([
   '--',
@@ -1519,7 +1519,9 @@ const stopWords = new Set([
 ]);
 
 export async function jiebaSplit({ text }: { text: string }) {
-  const tokens = (await jieba.cutAsync(text, true)) as string[];
+  text = text.replace(/[#*`_~>[\](){}|]/g, '').replace(/\S*https?\S*/gi, '');
+
+  const tokens = (await jieba!.cutAsync(text, true)) as string[];
 
   return (
     tokens
