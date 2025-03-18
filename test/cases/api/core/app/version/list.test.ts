@@ -3,7 +3,10 @@ import { MongoAppVersion } from '@fastgpt/service/core/app/version/schema';
 import { getRootUser } from '@test/datas/users';
 import { Call } from '@test/utils/request';
 import { describe, expect, it } from 'vitest';
-import handler, { type versionListBody, type versionListResponse } from './list';
+import handler, {
+  type versionListBody,
+  type versionListResponse
+} from '@/pages/api/core/app/version/list';
 
 describe('app version list test', () => {
   it('should return app version list', async () => {
